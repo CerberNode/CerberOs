@@ -5,3 +5,5 @@ out/
 save.sh
 work_profile/
 src/
+build/
+system/cerber-tools

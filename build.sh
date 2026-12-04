@@ -57,6 +57,10 @@ mkdir -p "$ROOTFS"/{proc,sys,dev,etc,tmp,usr/local/bin}
 cp "$REPO_ROOT/system/os-release" "$ROOTFS/etc/os-release"
 cp "$REPO_ROOT/system/motd"       "$ROOTFS/etc/motd"
 cp "$REPO_ROOT/system/cerber"     "$ROOTFS/usr/local/bin/cerber"
+mkdir -p "$REPO_ROOT/build/bin"
+gcc -O2 -Wall -Wextra -static "$REPO_ROOT/system/cerber_tools.c" -o "$REPO_ROOT/build/bin/cerber-tools"
+cp "$REPO_ROOT/build/bin/cerber-tools" "$ROOTFS/usr/local/bin/cerber-tools"
+chmod 755 "$ROOTFS/usr/local/bin/cerber-tools"
 chmod 755 "$ROOTFS/usr/local/bin/cerber"
 
 cat << 'INIT' > "$ROOTFS/init"
