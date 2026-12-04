@@ -1,62 +1,30 @@
 #!/usr/bin/env bash
-set -euo pipefail
-
 CMD="${1:-help}"
 
-# Простой каталог модулей (имя -> пакеты Arch)
-declare -A MODULES=(
-    ["net"]="openssh curl wget networkmanager"
-    ["dev"]="git base-devel python vim"
-    ["tools"]="htop tmux tree zip unzip"
-)
-
-run_pacman() {
-    if [[ $EUID -eq 0 ]]; then
-        pacman "$@"
-    else
-        sudo pacman "$@"
-    fi
-}
-
 case "$CMD" in
-    list)
-        echo "Доступные модули CerberLinux:"
-        for mod in "${!MODULES[@]}"; do
-            printf "  %-10s -> %s\n" "$mod" "${MODULES[$mod]}"
-        done
-        ;;
-    install)
-        MOD="${2:-}"
-        if [[ -z "$MOD" || -z "${MODULES[$MOD]:-}" ]]; then
-            echo "Ошибка: укажи модуль из списка ('cerber list')."
-            exit 1
-        fi
-        echo "[cerber] Установка модуля '$MOD': ${MODULES[$MOD]}"
-        run_pacman -Sy --noconfirm ${MODULES[$MOD]}
-        ;;
-    remove)
-        MOD="${2:-}"
-        if [[ -z "$MOD" || -z "${MODULES[$MOD]:-}" ]]; then
-            echo "Ошибка: укажи модуль из списка ('cerber list')."
-            exit 1
-        fi
-        echo "[cerber] Удаление модуля '$MOD': ${MODULES[$MOD]}"
-        run_pacman -Rns --noconfirm ${MODULES[$MOD]}
-        ;;
     info)
+        echo "=== CerberLinux System Info ==="
         uname -a
-        grep PRETTY_NAME /etc/os-release || true
+        [ -f /etc/os-release ] && cat /etc/os-release
+        ;;
+    mem)
+        free -h 2>/dev/null || cat /proc/meminfo | head -n 5
+        ;;
+    net)
+        echo "[cerber] Поднятие сети через udhcpc..."
+        ip link set eth0 up 2>/dev/null || ifconfig eth0 up
+        udhcpc -i eth0 -q -n
         ;;
     help|*)
         cat << 'USAGE'
-Использование: cerber <команда> [модуль]
+CerberLinux Control Utility (LFS edition)
+Использование: cerber <команда>
 
 Команды:
-  list             Показать доступные модули
-  install <имя>    Установить модуль и его пакеты
-  remove <имя>     Удалить модуль
-  info             Показать информацию о системе
-  help             Показать эту справку
+  info    Показать версию ядра и паспорт ОС
+  mem     Показать состояние оперативной памяти
+  net     Поднять сетевой интерфейс eth0 (DHCP)
+  help    Показать эту справку
 USAGE
         ;;
 esac
