@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CMD="${1:-help}"
+
+# Простой каталог модулей (имя -> пакеты Arch)
+declare -A MODULES=(
+    ["net"]="openssh curl wget networkmanager"
+    ["dev"]="git base-devel python vim"
+    ["tools"]="htop tmux tree zip unzip"
+)
+
+run_pacman() {
+    if [[ $EUID -eq 0 ]]; then
+        pacman "$@"
+    else
+        sudo pacman "$@"
+    fi
+}
+
+case "$CMD" in
+    list)
+        echo "Доступные модули CerberLinux:"
+        for mod in "${!MODULES[@]}"; do
+            printf "  %-10s -> %s\n" "$mod" "${MODULES[$mod]}"
+        done
+        ;;
+    install)
+        MOD="${2:-}"
+        if [[ -z "$MOD" || -z "${MODULES[$MOD]:-}" ]]; then
+            echo "Ошибка: укажи модуль из списка ('cerber list')."
+            exit 1
+        fi
+        echo "[cerber] Установка модуля '$MOD': ${MODULES[$MOD]}"
+        run_pacman -Sy --noconfirm ${MODULES[$MOD]}
+        ;;
+    remove)
+        MOD="${2:-}"
+        if [[ -z "$MOD" || -z "${MODULES[$MOD]:-}" ]]; then
+            echo "Ошибка: укажи модуль из списка ('cerber list')."
+            exit 1
+        fi
+        echo "[cerber] Удаление модуля '$MOD': ${MODULES[$MOD]}"
+        run_pacman -Rns --noconfirm ${MODULES[$MOD]}
+        ;;
+    info)
+        uname -a
+        grep PRETTY_NAME /etc/os-release || true
+        ;;
+    help|*)
+        cat << 'USAGE'
+Использование: cerber <команда> [модуль]
+
+Команды:
+  list             Показать доступные модули
+  install <имя>    Установить модуль и его пакеты
+  remove <имя>     Удалить модуль
+  info             Показать информацию о системе
+  help             Показать эту справку
+USAGE
+        ;;
+esac

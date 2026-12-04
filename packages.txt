@@ -1,0 +1,9 @@
+base
+linux
+linux-firmware
+sudo
+nano
+tmux
+zsh
+networkmanager
+openssh

@@ -1,0 +1,6 @@
+NAME="CerberOs"
+PRETTY_NAME="CerberOs minimal"
+ID=CerberOs
+ID_LIKE=arch
+BUILD_ID=rolling
+ANSI_COLOR="0;31"

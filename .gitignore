@@ -1,0 +1,6 @@
+work/
+out/
+*.iso
+*.img
+save.sh
+work_profile/
